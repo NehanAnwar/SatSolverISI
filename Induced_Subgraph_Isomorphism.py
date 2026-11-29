@@ -10,7 +10,7 @@ class Graph:
         self.Edges = {} # Adjacency list of edges
     
     def has_edge(self,u,v): # check if edge contained in graph
-        return True if v in self.Edges[u] else False
+        return (v in self.Edges.get(u,[]) or u in self.Edges.get(v,[]))
 
 
 
@@ -18,16 +18,21 @@ class Graph:
 
 def load_instance(input_file_name):
     # read the input instance
-    # the instance is The vertice count in G1, Edge count in G1, Vertice count in G2, Edge count in G2
+    # the instance is in the format:
+
+    # The vertex labels of G1
+    # Vertex labels in G2
+    # 
     # Edge set of G1
+    # #####
     # Edge set of G2
+    # #####
 
     g1 = Graph(1)
     g2 = Graph(2)
     with open(input_file_name, "r") as file:
 
         g1.Vertices = [int(x) for x in next(file).split()] # Reads Vertices of Graph 1
-        print(g1.Vertices)
         g2.Vertices = [int(x) for x in next(file).split()] # Reads Vertices of Graph 2
 
         for line in file: # Reads Edge set of G1
@@ -86,7 +91,7 @@ def encode(pattern_graph, host_graph):
     k = pattern_graph.VerticeCount
     n = host_graph.VerticeCount
 
-    def pattern_vertices_map_to_one_host_vertex_each(pattern,host):  #every vertex in the pattern graph maps to exactly one vertex in the host graph, (God please rename this function before submission)
+    def pattern_vertices_map_to_one_host_vertex_each(pattern,host):  #every vertex in the pattern graph maps to exactly one vertex in the host graph, (I cannot think of another function name)
         for i in pattern.Vertices:
             ### foreach i in patten, i maps to at least one vertex in host
             clauses.append([var(i,a,n) for a in host.Vertices])
@@ -130,7 +135,6 @@ def encode(pattern_graph, host_graph):
     injectivity(pattern_graph,host_graph)
     inductivity(pattern_graph,host_graph)
     return clauses
-    ## TODO: result printing
 
 
 def call_solver(cnf,nr_vars,output_name,solver_name,verbosity):
@@ -202,10 +206,10 @@ args = parser.parse_args()
 
 
 Pattern,Host = load_instance(args.input)
-print(Pattern.Vertices)
-print(Host.Vertices)
+# print(Pattern.Vertices)
+# print(Host.Vertices)
 cnf = encode(Pattern,Host)
-print(cnf)
+# print(cnf)
 result = call_solver(cnf,Pattern.VerticeCount * Host.VerticeCount,args.output,args.solver,args.verb)
 
 print_result(result)
